@@ -1,2 +1,1 @@
-def hello() -> str:
-    return "Hello from mathocr!"
+__version__ = "1.0.0"
