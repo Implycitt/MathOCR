@@ -9,7 +9,7 @@ def open_image(image_path: str) -> np.ndarray:
 	return image
 
 
-def image_normalize(image: np.ndarray) -> None:
+def image_normalize(image: np.ndarray) -> np.ndarray:
 	image = image.astype(np.float32)
 	image_min = np.amin(image)
 	image_max = np.amax(image)
@@ -33,3 +33,27 @@ def image_alignment() -> None:
 
 def image_denoise() -> None:
 	pass
+
+
+def keystone_effect_correction(image: np.ndarray) -> np.ndarray:
+	corrected_keystone: np.ndarray = np.array([])
+	return corrected_keystone
+
+
+def _shi_tomasi(image: np.ndarray) -> None:
+	pass
+
+
+def _sobel(image: np.ndarray) -> np.ndarray:
+	Sobel_x = np.array([[1.0, 0.0, -1.0], [2.0, 0.0, -2.0], [1.0, 0.0, -1.0]])
+	Sobel_y = np.array([[1.0, 2.0, 1.0], [0.0, 0.0, 0.0], [-1.0, -2.0, -1.0]])
+	[rows, columns] = np.shape(image)
+	sobel_image = np.zeros(shape=(rows, columns))
+
+	for x in range(rows - 2):
+		for y in range(columns - 2):
+			grad_x = np.sum(np.multiply(Sobel_x, image[x : x + 3, y : y + 3]))
+			grad_y = np.sum(np.multiply(Sobel_y, image[x : x + 3, y : y + 3]))
+			sobel_image[x + 1, y + 1] = np.sqrt(grad_x**2 + grad_y**2)
+
+	return sobel_image
