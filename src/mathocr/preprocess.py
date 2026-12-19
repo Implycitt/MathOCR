@@ -41,19 +41,35 @@ def keystone_effect_correction(image: np.ndarray) -> np.ndarray:
 
 
 def _shi_tomasi(image: np.ndarray) -> None:
-	pass
+	grad_x, grad_y = _sobel_gradients(image)
 
 
-def _sobel(image: np.ndarray) -> np.ndarray:
-	Sobel_x = np.array([[1.0, 0.0, -1.0], [2.0, 0.0, -2.0], [1.0, 0.0, -1.0]])
-	Sobel_y = np.array([[1.0, 2.0, 1.0], [0.0, 0.0, 0.0], [-1.0, -2.0, -1.0]])
-	[rows, columns] = np.shape(image)
-	sobel_image = np.zeros(shape=(rows, columns))
+def _sobel_image(image: np.ndarray) -> np.ndarray | None:
+	if (gradients := _sobel_gradients(image)) is None:
+		return None
+
+	grad_x, grad_y = gradients
+	return np.hypot(grad_x, grad_y)
+
+
+def _sobel_gradients(image: np.ndarray | None) -> tuple[np.ndarray, np.ndarray] | None:
+	if image is None:
+		return None
+
+	Sobel_x = np.array([[-1.0, 0.0, 1.0], [-2.0, 0.0, 2.0], [-1.0, 0.0, 1.0]])
+	Sobel_y = np.array([[-1.0, -2.0, -1.0], [0.0, 0.0, 0.0], [1.0, 2.0, 1.0]])
+
+	rows, columns = image.shape
+	grad_x = np.zeros((rows, columns), dtype=np.float64)
+	grad_y = np.zeros((rows, columns), dtype=np.float64)
 
 	for x in range(rows - 2):
 		for y in range(columns - 2):
-			grad_x = np.sum(np.multiply(Sobel_x, image[x : x + 3, y : y + 3]))
-			grad_y = np.sum(np.multiply(Sobel_y, image[x : x + 3, y : y + 3]))
-			sobel_image[x + 1, y + 1] = np.sqrt(grad_x**2 + grad_y**2)
+			window = image[x : x + 3, y : y + 3]
+			grad_x[x + 1, y + 1] = np.sum(Sobel_x * window)
+			grad_y[x + 1, y + 1] = np.sum(Sobel_y * window)
 
-	return sobel_image
+	if grad_x is None or grad_y is None:
+		return None
+
+	return (grad_x, grad_y)
